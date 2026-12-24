@@ -1,0 +1,29 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ggomgi.hannun">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <application android:theme="@style/App" android:icon="@drawable/icon" android:label="한눈 HWP"
+      android:allowBackup="false" android:usesCleartextTraffic="false">
+    <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/x-hwp"/>
+        <data android:mimeType="application/hwp"/>
+        <data android:mimeType="application/vnd.hancom.hwp"/>
+        <data android:mimeType="application/vnd.hancom.hwpx"/>
+        <data android:mimeType="application/vnd.hancom.hwp+xml"/>
+        <data android:mimeType="application/haansofthwp"/>
+        <data android:mimeType="application/haansofthwpx"/>
+        <data android:mimeType="application/x-hwpx"/>
+        <data android:mimeType="application/hwpx"/>
+      </intent-filter>
+    </activity>
+    <provider android:name=".ShareProvider" android:authorities="io.github.ggomgi.hannun.share"
+        android:grantUriPermissions="true" android:exported="false"/>
+  </application>
+</manifest>

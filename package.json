@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@rhwp/core": "0.9.3"
+  },
+  "name": "hannun-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test/fixtures.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+.tools/
+node_modules/
+build/
+out/
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+*.env
+local.properties
+.idea/
+.DS_Store

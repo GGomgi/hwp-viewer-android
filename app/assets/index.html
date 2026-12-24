@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#152744;font-family:sans-serif}
+#home{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 16px 6vh;background:linear-gradient(white,#f6f9ff 76%)}
+svg{width:min(48vw,24vh,196px)}
+h1{font-weight:700;font-size:24px;letter-spacing:-.8px;margin:18px 0 9px}
+p{font-size:14px;color:#596b86;letter-spacing:-.3px;margin:0 0 29px}
+button{font:600 16px sans-serif;border:none;display:flex;align-items:center;gap:10px;background:#235bd7;padding:15px 37px;border-radius:16px;color:white;box-shadow:0 5px 14px #2158d322}
+button svg{width:21px}button:active{background:#1946a4}
+#folder{background:none;padding:14px 8px;box-shadow:none;color:#41618b;font-size:13px}
+#pages{padding:10px 7px;max-width:1100px;margin:auto}
+figure{margin:0 0 10px;background:white;box-shadow:0 1px 5px #253c631f;position:relative}
+figure img{display:block;width:100%;height:100%}
+figure.failed:after{content:'이 쪽을 표시하지 못했습니다';position:absolute;top:40%;width:100%;text-align:center;color:#924012}
+[hidden]{display:none!important}
+</style>
+<main id="home">
+<svg viewBox="0 0 200 168" fill="none" aria-hidden="true">
+<circle cx="102" cy="86" r="75" fill="#edf3ff"/>
+<path d="M24 47h12m-6-6v12M165 121h14m-7-7v14" stroke="#8bb0ff" stroke-width="3" stroke-linecap="round"/>
+<circle cx="166" cy="44" r="4.5" fill="#53cfba"/>
+<rect x="48" y="29" width="89" height="118" rx="12" fill="#a7c6ff" transform="rotate(-12 92 88)"/>
+<g transform="rotate(7 109 85)">
+<rect x="64" y="22" width="92" height="123" rx="12" fill="#235bd7"/>
+<path d="M75 34h50l19 19v73a7 7 0 0 1-7 7H82a7 7 0 0 1-7-7Z" fill="white"/>
+<path d="M125 34v14q0 5 5 5h14" fill="#bdd5ff"/>
+<path d="M91 58v27m22-27v27M91 71h22" stroke="#235bd7" stroke-width="8"/>
+<path d="M91 102h37m-37 12h26" stroke="#aac7ff" stroke-width="5" stroke-linecap="round"/>
+</g></svg>
+<h1>한눈 HWP</h1>
+<p>HWP와 HWPX 문서를 기기에서 열어보세요</p>
+<button id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18V5h7l2 2h8v3M3 19l3-9h16l-3 9Z"/></svg>파일 열기</button>
+<button id="folder">파일이 보이지 않나요?</button>
+</main>
+<div id="pages" hidden></div>
+<script type="module" src="viewer.js"></script>
+</html>
