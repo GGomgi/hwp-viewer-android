@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
 import {mkdirSync,cpSync,readFileSync,writeFileSync,readdirSync,mkdtempSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
+import {notices} from './notices.mjs';
 const sdk=resolve(process.env.ANDROID_HOME||'.tools/sdk');
 const platform=join(sdk,'platforms/android-36/android.jar');
 const tools=join(sdk,'build-tools/36.0.0');
@@ -19,6 +20,7 @@ const dir=mkdtempSync(resolve('build/apk-'));
 const p=name=>join(dir,name);
 const assets=p('assets');
 cpSync('app/assets',assets,{recursive:true});
+writeFileSync(join(assets,'releases.json'),JSON.stringify(notices(readFileSync('CHANGELOG.md','utf8'),pkg.version)));
 for(const name of ['rhwp.js','rhwp_bg.wasm','LICENSE','notices'])
   cpSync('node_modules/@rhwp/core/'+name,join(assets,name),{recursive:true});
 run(tool('aapt2'),['compile','--dir','app/res','-o',p('res.zip')]);

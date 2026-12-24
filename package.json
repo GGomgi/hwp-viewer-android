@@ -3,10 +3,10 @@
     "@rhwp/core": "0.9.3"
   },
   "name": "hannun-viewer",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node test/fixtures.mjs && node test/page-state.mjs"
+    "test": "node test/fixtures.mjs && node test/page-state.mjs && node test/features.mjs"
   }
 }

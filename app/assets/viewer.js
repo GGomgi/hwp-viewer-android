@@ -4,6 +4,26 @@ const home = document.querySelector('#home');
 const pages = document.querySelector('#pages');
 document.querySelector('#open').onclick = () => Reader.open(false);
 document.querySelector('#folder').onclick = () => Reader.open(true);
+document.querySelector('#clear').onclick = () => Reader.clearRecent();
+window.showRecent = names => {
+  const list = document.querySelector('#list');
+  list.replaceChildren();
+  home.classList.toggle('has-recent',names.length>0);
+  document.querySelector('#recent').hidden = !names.length;
+  names.forEach((name,index)=>{
+    const row = document.createElement('button');
+    const badge = document.createElement('b');
+    const label = document.createElement('span');
+    const ext = name.slice(name.lastIndexOf('.')+1).toLowerCase();
+    badge.className=ext;
+    badge.textContent=ext.toUpperCase();
+    badge.setAttribute('aria-hidden','true');
+    label.textContent=name;
+    row.append(badge,label);
+    row.onclick=()=>Reader.reopen(index);
+    list.append(row);
+  });
+};
 const metrics = document.createElement('canvas').getContext('2d');
 globalThis.measureTextWidth = (font, text) => {
   metrics.font = font;

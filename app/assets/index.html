@@ -13,6 +13,24 @@ p{font-size:14px;color:#596b86;letter-spacing:-.3px;margin:0 0 29px}
 button{font:600 16px sans-serif;border:none;display:flex;align-items:center;gap:10px;background:#235bd7;padding:15px 37px;border-radius:16px;color:white;box-shadow:0 5px 14px #2158d322}
 button svg{width:21px}button:active{background:#1946a4}
 #folder{background:none;padding:14px 8px;box-shadow:none;color:#41618b;font-size:13px}
+#home.has-recent{justify-content:flex-start;overflow-y:auto;padding:clamp(16px,5vh,50px) 22px 24px}
+#home.has-recent>*{flex-shrink:0}
+#home.has-recent>svg{width:min(28vw,15vh,126px)}
+#home.has-recent h1{margin:8px 0 6px;font-size:22px}
+#home.has-recent p{margin-bottom:18px;text-align:center}
+#recent{width:min(100%,520px);margin:12px auto 0}
+#recent header{display:flex;align-items:center;justify-content:space-between}
+#recent h2{margin:0;font-size:16px;letter-spacing:-.4px}
+#recent button{box-shadow:none;background:transparent;color:#1b3966;border-radius:0;min-height:48px}
+#recent #clear{font-size:13px;font-weight:400;color:#526480;padding:0 2px 0 16px}
+#list{background:white;border:1px solid #e2e9f4;border-radius:16px;overflow:hidden}
+#list button{width:100%;text-align:left;font-weight:500;font-size:15px;padding:15px 13px;gap:12px}
+#list button+button{border-top:1px solid #edf1f8}
+#list button:active{background:#edf3ff}
+#list b{font-size:11px;text-align:center;color:#235bd7;width:46px;flex:none;padding:7px 0;background:#eaf1ff;border-radius:7px}
+#list .hwpx{color:#09715e;background:#def7ef}
+#list span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#list button:after{content:'›';color:#869bbb;font-size:21px;margin-left:auto}
 #pages{padding:10px 7px;max-width:1100px;margin:auto}
 figure{margin:0 0 10px;background:white;box-shadow:0 1px 5px #253c631f;position:relative}
 figure img{display:block;width:100%;height:100%}
@@ -36,6 +54,10 @@ figure.failed:after{content:'이 쪽을 표시하지 못했습니다';position:a
 <p>HWP와 HWPX 문서를 기기에서 열어보세요</p>
 <button id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18V5h7l2 2h8v3M3 19l3-9h16l-3 9Z"/></svg>파일 열기</button>
 <button id="folder">파일이 보이지 않나요?</button>
+<section id="recent" hidden>
+  <header><h2>최근 문서</h2><button id="clear">기록 지우기</button></header>
+  <div id="list"></div>
+</section>
 </main>
 <div id="pages" hidden></div>
 <script type="module" src="viewer.js"></script>

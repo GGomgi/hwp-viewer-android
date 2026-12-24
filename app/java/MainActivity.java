@@ -25,6 +25,8 @@ public final class MainActivity extends Activity {
         "application/haansofthwpx","application/x-hwpx","application/hwpx"};
     final ExecutorService worker=Executors.newSingleThreadExecutor();
     final Updates updates=new Updates(this);
+    final Notices notices=new Notices(this);
+    RecentDocuments recent;
     WebView web;
     TextView title,counter,progress,share,more,open;
     String name,nextName;
@@ -32,7 +34,7 @@ public final class MainActivity extends Activity {
     File document;
     int count,current;
     boolean ready,working;
-    Uri pendingUri;
+    Uri pendingUri, incomingUri;
     Export job;
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     PackageInfo info() throws Exception {
@@ -77,6 +79,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        recent=new RecentDocuments(this);
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.WHITE);
@@ -97,7 +100,7 @@ public final class MainActivity extends Activity {
         title.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         row.addView(title,new LinearLayout.LayoutParams(0,-1,1));
-        open=action(row,"열기","파일 열기",56,v->choose(false));
+        open=action(row,"열기","파일 열기",56,v->recent.picker());
         open.setOnLongClickListener(v->{choose(true);return true;});
         share=action(row,"공유","원본 공유",56,v->share());
         more=action(row,"⋯","더보기",48,v->menu());
@@ -129,6 +132,7 @@ public final class MainActivity extends Activity {
         File[] files=getCacheDir().listFiles();
         if(files!=null) for(File f:files) if(f.isFile() && f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
         configure();
+        notices.afterUpdate();
     }
     private void configure(){
         WebSettings s=web.getSettings();
@@ -172,18 +176,27 @@ public final class MainActivity extends Activity {
     }
     final class Bridge {
         @JavascriptInterface public void ready(boolean ok){ runOnUiThread(()->{
+            if(isFinishing()||isDestroyed())return;
             if(!ok){busy("Android System WebView를 업데이트해 주세요."); more.setEnabled(true);return;}
             ready=true;
             busy(null);
-            if(pendingUri!=null) read(pendingUri);
+            recent.renderHome();
+            if(pendingUri!=null) read(pendingUri,false);
             pendingUri=null;
         });}
         @JavascriptInterface public void open(boolean tree){runOnUiThread(()->{if(ready&&!working)choose(tree);});}
+        @JavascriptInterface public void reopen(int index){runOnUiThread(()->{
+            if(ready&&!working&&document==null) recent.select(index);
+        });}
+        @JavascriptInterface public void clearRecent(){runOnUiThread(()->{
+            if(ready&&!working&&document==null) recent.clear();
+        });}
         @JavascriptInterface public void loaded(String id,int pages){runOnUiThread(()->{
-            if(incoming==null || !incoming.getName().equals(id)) return;
+            if(isDestroyed() || incoming==null || !incoming.getName().equals(id)) return;
             if(pages>0){
                 document=incoming;
                 name=nextName;
+                recent.record(incomingUri,name);
                 title.setText(name);
                 count=pages;
                 current=0;
@@ -194,6 +207,7 @@ public final class MainActivity extends Activity {
                 message("문서를 열 수 없습니다. 손상, 암호 또는 지원 형식을 확인해 주세요.");
             }
             incoming=null;
+            incomingUri=null;
             busy(null);
         });}
         @JavascriptInterface public void page(int index){runOnUiThread(()->{
@@ -240,7 +254,7 @@ public final class MainActivity extends Activity {
                     if(isDestroyed()||isFinishing()) return;
                     if(docs.isEmpty()){message("이 폴더에는 HWP·HWPX 문서가 없습니다.");return;}
                     String[] names=docs.keySet().toArray(new String[0]);
-                    new AlertDialog.Builder(this).setTitle("파일 열기").setItems(names,(d,i)->read(docs.get(names[i]))).show();
+                    new AlertDialog.Builder(this).setTitle("파일 열기").setItems(names,(d,i)->read(docs.get(names[i]),false)).show();
                 });
             }catch(Exception e){finishTask("폴더를 열 수 없습니다.");}
         });
@@ -253,24 +267,28 @@ public final class MainActivity extends Activity {
             out.write(buf,0,n);
         }
     }
-    private void read(Uri uri){
+    void read(Uri uri,boolean fromRecent){
         if(!"content".equals(uri.getScheme()) || ShareProvider.AUTH.equals(uri.getAuthority())){
             message("파일 열기에서 문서를 선택해 주세요.");return;
         }
         busy("문서 여는 중…");
         worker.execute(()->{
             File file=null;
+            boolean sourceOpened=false;
             try{
                 String display=null;
                 try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
                     if(c!=null&&c.moveToFirst())display=c.getString(0);
                 }
-                if(display==null||!supported(display)){
+                if(display==null)throw new FileNotFoundException();
+                if(!supported(display)){
                     finishTask("HWP 또는 HWPX 파일만 열 수 있습니다.");return;
                 }
                 String ext=display.toLowerCase(Locale.ROOT).endsWith(".hwpx")?".hwpx":".hwp";
                 file=new File(getCacheDir(),UUID.randomUUID()+ext);
                 try(InputStream in=getContentResolver().openInputStream(uri); OutputStream out=new FileOutputStream(file)){
+                    if(in==null)throw new FileNotFoundException();
+                    sourceOpened=true;
                     copy(in,out,64L*1024*1024);
                 }
                 try(DataInputStream input=new DataInputStream(new FileInputStream(file))){
@@ -281,11 +299,20 @@ public final class MainActivity extends Activity {
                 incoming=file;
                 runOnUiThread(()->{
                     if(web==null||isDestroyed())return;
+                    incomingUri=uri;
                     if(web.canZoomOut()) web.zoomBy(0.15f);
                     web.evaluateJavascript("loadFile('"+incoming.getName()+"')",null);
                 });
             }catch(Exception e){
                 if(file!=null)file.delete();
+                if(fromRecent&&!sourceOpened){
+                    runOnUiThread(()->{
+                        if(isDestroyed()||isFinishing())return;
+                        busy(null);
+                        recent.unavailable(uri);
+                    });
+                    return;
+                }
                 finishTask("파일을 읽지 못했습니다. HWP 5 또는 HWPX 형식과 64MB 제한을 확인해 주세요.");
             }
         });
@@ -300,12 +327,13 @@ public final class MainActivity extends Activity {
     }
     private void menu(){
         PopupMenu menu=new PopupMenu(this,more);
-        String[] items={"PDF로 저장","JPG로 저장","PNG로 저장","업데이트 확인","정보"};
+        String[] items={"PDF로 저장","JPG로 저장","PNG로 저장","업데이트 확인","공지사항","정보"};
         for(int i=0;i<items.length;i++)menu.getMenu().add(0,i,i,items[i]).setEnabled(i>=3||document!=null);
         menu.setOnMenuItemClickListener(item->{
             int id=item.getItemId();
             if(id==3)updates.check();
-            else if(id==4)about();
+            else if(id==4)notices.history();
+            else if(id==5)about();
             else new Export(this,new String[]{"pdf","jpg","png"}[id]).choose();
             return true;
         });
@@ -331,7 +359,7 @@ public final class MainActivity extends Activity {
         if(code==PERMISSION){updates.install();return;}
         if(result!=RESULT_OK || data==null || data.getData()==null){job=null;return;}
         Uri uri=data.getData();
-        if(code==OPEN) read(uri);
+        if(code==OPEN) read(uri,false);
         else if(code==FOLDER) listFolder(uri);
         else if((code==SAVE||code==SAVE_ALL)&&job!=null) job.start(uri);
     }
