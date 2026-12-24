@@ -16,9 +16,12 @@ function renderUrl(index) {
   return URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
 }
 function detach(box) {
-  if (box.firstChild) {
-    URL.revokeObjectURL(box.firstChild.src);
+  const img = box.firstChild;
+  if (img) {
+    // Revoking a pending image can issue a late error after this page is reused.
+    img.onerror = img.onload = null;
     box.replaceChildren();
+    URL.revokeObjectURL(img.src);
     doc.releasePageCache(Number(box.dataset.index));
   }
 }
@@ -67,10 +70,16 @@ window.loadFile = async id => {
         if(!box.isConnected) continue;
         if (!isIntersecting) { detach(box); continue; }
         if(box.firstChild) continue;
+        box.classList.remove('failed');
         try {
           const img = new Image();
           img.alt=(Number(box.dataset.index)+1)+'쪽';
-          img.onerror=()=>box.classList.add('failed');
+          img.onerror=()=>{
+            if (box.firstChild===img) box.classList.add('failed');
+          };
+          img.onload=()=>{
+            if (box.firstChild===img) box.classList.remove('failed');
+          };
           img.src=renderUrl(Number(box.dataset.index));
           box.append(img);
         } catch {box.classList.add('failed');}
